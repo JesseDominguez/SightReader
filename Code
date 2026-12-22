@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TenorRead | Bb Tenor Saxophone Sight Reading Trainer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        slate: {
+                            850: '#151e2e',
+                            900: '#0f172a',
+                            950: '#090d16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- VexFlow 4.2.2 -->
+    <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.2/build/cjs/vexflow.js"></script>
+    <style>
+        /* Custom scrollbar for a sleek dark UI */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+        /* Crisp paper background for sheet music readability */
+        .sheet-paper {
+            background-color: #fcfbf9;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Active note highlight styling applied dynamically to VexFlow SVG groups */
+        .vf-note-active path,
+        .vf-note-active ellipse,
+        .vf-note-active rect {
+            fill: #d97706 !important;
+            stroke: #d97706 !important;
+            transition: fill 0.08s ease, stroke 0.08s ease;
+        }
+        
+        /* Custom range slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 3px;
+            background: #334155;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #f59e0b;
+            margin-top: -6px;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+            transition: transform 0.1s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-amber-500 selection:text-slate-950">
+
+    <!-- Header -->
+    <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg shadow-amber-500/20">
+                    <!-- Minimalist Saxophone / Music Icon SVG -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                        TenorRead
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">B♭ Tenor Sax</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Interactive Sight Reading Practice & Audio Trainer</p>
+                </div>
+            </div>
+
+            <!-- Transposition Info Badge -->
+            <div class="flex flex-wrap items-center gap-3">
+                <div id="transpositionBadge" class="px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span class="text-slate-300">Written: <strong id="writtenKeyDisplay" class="text-white">C Major</strong></span>
+                    <span class="text-slate-500">→</span>
+                    <span class="text-slate-300">Concert: <strong id="concertKeyDisplay" class="text-amber-400">B♭ Major</strong></span>
+                </div>
+                <button id="toggleHelpBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-300 transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Host on GitHub
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+
+        <!-- Controls Panel -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+                <!-- Key Signature -->
+                <div class="flex flex-col gap-1.5">
+                    <label for="keySelect" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Key Signature</label>
+                    <select id="keySelect" class="w-full bg-slate-850 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition">
+                        <option value="C" selected>C Major (0)</option>
+                        <option value="G">G Major (1♯)</option>
+                        <option value="D">D Major (2♯)</option>
+                        <option value="A">A Major (3♯)</option>
+                        <option value="F">F Major (1♭)</option>
+                        <option value="Bb">B♭ Major (2♭)</option>
+                        <option value="Eb">E♭ Major (3♭)</option>
+                        <option value="Am">A Minor (0)</option>
+                        <option value="Em">E Minor (1♯)</option>
+                        <option value="Dm">D Minor (1♭)</option>
+                        <option value="Gm">G Minor (2♭)</option>
+                        <option value="RANDOM">Random Key</option>
+                    </select>
+                </div>
+
+                <!-- Time Signature -->
+                <div class="flex flex-col gap-1.5">
+                    <label for="timeSelect" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Time Signature</label>
+                    <select id="timeSelect" class="w-full bg-slate-850 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition">
+                        <option value="4/4" selected>4/4 (Common)</option>
+                        <option value="3/4">3/4 (Waltz)</option>
+                        <option value="2/4">2/4 (March)</option>
+                        <option value="6/8">6/8 (Compound)</option>
+                    </select>
+                </div>
+
+                <!-- Difficulty Level -->
+                <div class="flex flex-col gap-1.5">
+                    <label for="levelSelect" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Difficulty Level</label>
+                    <select id="levelSelect" class="w-full bg-slate-850 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition">
+                        <option value="1">Level 1 - Beginner (Whole/Half/Quarter)</option>
+                        <option value="2" selected>Level 2 - Easy (Eighth Notes)</option>
+                        <option value="3">Level 3 - Intermediate (Dotted/Rests)</option>
+                        <option value="4">Level 4 - Advanced (Sixteenths/Leaps)</option>
+                        <option value="5">Level 5 - Pro (Full Range/Syncopation)</option>
+                    </select>
+                </div>
+
+                <!-- Length -->
+                <div class="flex flex-col gap-1.5">
+                    <label for="lengthSelect" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Length</label>
+                    <select id="lengthSelect" class="w-full bg-slate-850 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500 transition">
+                        <option value="4">4 Measures</option>
+                        <option value="8" selected>8 Measures</option>
+                        <option value="16">16 Measures</option>
+                    </select>
+                </div>
+
+                <!-- Tempo Slider -->
+                <div class="flex flex-col gap-1.5 col-span-2 sm:col-span-2 lg:col-span-1">
+                    <div class="flex justify-between items-center">
+                        <label for="tempoSlider" class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tempo</label>
+                        <span class="text-xs font-bold text-amber-400"><span id="tempoValue">96</span> BPM</span>
+                    </div>
+                    <div class="flex items-center h-full py-2">
+                        <input type="range" id="tempoSlider" min="40" max="180" value="96" class="w-full">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Bar -->
+            <div class="mt-5 pt-5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="generateBtn" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm shadow-lg shadow-amber-500/20 active:scale-[0.98] transition flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        Generate New
+                    </button>
+
+                    <button id="playBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 active:scale-[0.98] transition flex items-center gap-2 min-w-[120px] justify-center">
+                        <svg id="playIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        <span id="playBtnText">Play</span>
+                    </button>
+                </div>
+
+                <!-- Toggles & Status -->
+                <div class="flex flex-wrap items-center gap-4">
+                    <label class="flex items-center gap-2 cursor-pointer select-none text-sm text-slate-300 hover:text-white transition">
+                        <input type="checkbox" id="metronomeToggle" checked class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-amber-500 focus:ring-amber-500/50">
+                        Metronome
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer select-none text-sm text-slate-300 hover:text-white transition">
+                        <input type="checkbox" id="countInToggle" checked class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-amber-500 focus:ring-amber-500/50">
+                        Count-in (1 bar)
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sheet Music Display Area -->
+        <section class="relative flex flex-col gap-3">
+            <!-- Status Banner (Count-in / Playing) -->
+            <div class="flex items-center justify-between px-1">
+                <div class="flex items-center gap-2 text-xs text-slate-400">
+                    <span>Shortcuts:</span>
+                    <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono">Space</kbd> Play/Stop
+                    <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono ml-2">G</kbd> or <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 font-mono">Enter</kbd> New
+                </div>
+                <div id="playbackStatus" class="text-xs font-semibold text-amber-400 min-h-[16px]"></div>
+            </div>
+
+            <!-- Paper Container -->
+            <div id="notationWrapper" class="sheet-paper rounded-2xl p-4 sm:p-8 w-full overflow-x-auto min-h-[260px] flex flex-col items-center justify-center relative">
+                <div id="notationHeader" class="w-full flex justify-between items-end mb-4 border-b border-slate-200 pb-2 text-slate-800">
+                    <div>
+                        <h2 class="text-lg font-bold tracking-tight">Sight Reading Exercise</h2>
+                        <p id="sheetSubtitle" class="text-xs text-slate-500 font-medium">Written Pitch (B♭ Tenor Saxophone) • Level 2 • 4/4</p>
+                    </div>
+                    <div class="text-right">
+                        <span id="sheetTempo" class="text-xs font-semibold text-slate-600">♩ = 96</span>
+                    </div>
+                </div>
+                <!-- VexFlow SVG target -->
+                <div id="vf-output" class="w-full"></div>
+            </div>
+        </section>
+
+        <!-- Collapsible GitHub Pages Hosting Guide -->
+        <footer class="mt-4">
+            <div id="githubGuide" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-6 text-sm text-slate-300 shadow-lg">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"></path>
+                        </svg>
+                        How to Host on GitHub Pages (Free)
+                    </h3>
+                    <button id="closeHelpBtn" class="text-slate-400 hover:text-white text-xs">Close</button>
+                </div>
+                <ol class="list-decimal list-inside space-y-2 text-slate-300">
+                    <li>Create a new public repository on <a href="https://github.com/new" target="_blank" class="text-amber-400 hover:underline">GitHub</a> (e.g., <code class="bg-slate-800 px-1.5 py-0.5 rounded text-xs">tenor-sight-reading</code>).</li>
+                    <li>Save this single file as <code class="bg-slate-800 px-1.5 py-0.5 rounded text-xs">index.html</code> and upload it to your repository.</li>
+                    <li>In your repository, go to <strong>Settings → Pages</strong>.</li>
+                    <li>Under <strong>Build and deployment → Branch</strong>, select <code class="bg-slate-800 px-1.5 py-0.5 rounded text-xs">main</code> and click <strong>Save</strong>.</li>
+                    <li>Wait ~1 minute, and your sight reading app will be live at <code class="bg-slate-800 px-1.5 py-0.5 rounded text-xs">https://&lt;your-username&gt;.github.io/tenor-sight-reading/</code>!</li>
+                </ol>
+            </div>
+            <p class="text-center text-xs text-slate-500 mt-4">
+                Built for B♭ Tenor Saxophone practice • Audio playback automatically transposes down a Major 9th to Concert Pitch.
+            </p>
+        </footer>
+    </main>
+
+    <script>
+        /**
+         * ============================================================================
+         * TenorRead - Bb Tenor Saxophone Sight Reading Trainer
+         * Self-contained VexFlow + Web Audio API Procedural Trainer
+         * ============================================================================
+         */
+
+        const { Renderer, Stave, StaveNote, Voice, Formatter, Beam, Accidental, Dot } = Vex.Flow;
+
+        // --- Musical Theory & Configuration Data ---
+        const KEY_SIGNATURES = {
+            'C':  { label: 'C Major',  concert: 'B♭ Major', scale: ['C', 'D', 'E', 'F', 'G', 'A', 'B'], accidentals: {} },
+            'G':  { label: 'G Major',  concert: 'F Major',  scale: ['G', 'A', 'B', 'C', 'D', 'E', 'F'], accidentals: { 'F': '#' } },
+            'D':  { label: 'D Major',  concert: 'C Major',  scale: ['D', 'E', 'F', 'G', 'A', 'B', 'C'], accidentals: { 'F': '#', 'C': '#' } },
+            'A':  { label: 'A Major',  concert: 'G Major',  scale: ['A', 'B', 'C', 'D', 'E', 'F', 'G'], accidentals: { 'F': '#', 'C': '#', 'G': '#' } },
+            'F':  { label: 'F Major',  concert: 'E♭ Major', scale: ['F', 'G', 'A', 'B', 'C', 'D', 'E'], accidentals: { 'B': 'b' } },
+            'Bb': { label: 'B♭ Major', concert: 'A♭ Major', scale: ['B', 'C', 'D', 'E', 'F', 'G', 'A'], accidentals: { 'B': 'b', 'E': 'b' } },
+            'Eb': { label: 'E♭ Major', concert: 'D♭ Major', scale: ['E', 'F', 'G', 'A', 'B', 'C', 'D'], accidentals: { 'B': 'b', 'E': 'b', 'A': 'b' } },
+            'Am': { label: 'A Minor',  concert: 'G Minor',  scale: ['A', 'B', 'C', 'D', 'E', 'F', 'G'], accidentals: {} },
+            'Em': { label: 'E Minor',  concert: 'D Minor',  scale: ['E', 'F', 'G', 'A', 'B', 'C', 'D'], accidentals: { 'F': '#' } },
+            'Dm': { label: 'D Minor',  concert: 'C Minor',  scale: ['D', 'E', 'F', 'G', 'A', 'B', 'C'], accidentals: { 'B': 'b' } },
+            'Gm': { label: 'G Minor',  concert: 'F Minor',  scale: ['G', 'A', 'B', 'C', 'D', 'E', 'F'], accidentals: { 'B': 'b', 'E': 'b' } },
+        };
+
+        const NOTE_TO_SEMITONE = { 'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11 };
+
+        // Written range limits for Bb Tenor Saxophone (in MIDI numbers of written pitch)
+        // Bb3 = 58, F6 = 89
+        const LEVEL_CONFIG = {
+            1: { minMidi: 64, maxMidi: 77, maxLeap: 2, restChance: 0.05 }, // E4 to F5
+            2: { minMidi: 62, maxMidi: 79, maxLeap: 3, restChance: 0.08 }, // D4 to G5
+            3: { minMidi: 60, maxMidi: 81, maxLeap: 4, restChance: 0.12 }, // C4 to A5
+            4: { minMidi: 59, maxMidi: 84, maxLeap: 5, restChance: 0.12 }, // B3 to C6
+            5: { minMidi: 58, maxMidi: 89, maxLeap: 7, restChance: 0.14 }, // Bb3 to F6
+        };
+
+        // Rhythm pattern pools measured in sixteenth-note units (16 = whole, 8 = half, 4 = quarter, 2 = eighth, 1 = 16th)
+        // Format: { dur: VexFlow duration string, units: int, dots: int, isRest: bool }
+        const RHYTHM_BLOCKS = {
+            // 4/4, 3/4, 2/4 patterns grouped into 1-beat (4 units) or 2-beat (8 units) blocks
+            simple: {
+                1: [
+                    [{ d: 'q', u: 4 }],
+                    [{ d: 'h', u: 8 }],
+                    [{ d: 'w', u: 16 }],
+                    [{ d: 'qr', u: 4, r: true }]
+                ],
+                2: [
+                    [{ d: 'q', u: 4 }],
+                    [{ d: '8', u: 2 }, { d: '8', u: 2 }],
+                    [{ d: 'h', u: 8 }],
+                    [{ d: 'qr', u: 4, r: true }]
+                ],
+                3: [
+                    [{ d: 'q', u: 4 }],
+                    [{ d: '8', u: 2 }, { d: '8', u: 2 }],
+                    [{ d: 'q', u: 4, dot: true }, { d: '8', u: 2 }],
+                    [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }],
+                    [{ d: 'h', u: 8 }],
+                    [{ d: 'qr', u: 4, r: true }]
+                ],
+                4: [
+                    [{ d: 'q', u: 4 }],
+                    [{ d: '8', u: 2 }, { d: '8', u: 2 }],
+                    [{ d: '16', u: 1 }, { d: '16', u: 1 }, { d: '16', u: 1 }, { d: '16', u: 1 }],
+                    [{ d: '8', u: 2 }, { d: '16', u: 1 }, { d: '16', u: 1 }],
+                    [{ d: '16', u: 1 }, { d: '16', u: 1 }, { d: '8', u: 2 }],
+                    [{ d: 'q', u: 4, dot: true }, { d: '8', u: 2 }],
+                    [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }]
+                ],
+                5: [
+                    [{ d: 'q', u: 4 }],
+                    [{ d: '8', u: 2 }, { d: '8', u: 2 }],
+                    [{ d: '8', u: 2 }, { d: 'q', u: 4 }, { d: '8', u: 2 }], // Syncopated 2-beat
+                    [{ d: '16', u: 1 }, { d: '16', u: 1 }, { d: '16', u: 1 }, { d: '16', u: 1 }],
+                    [{ d: '8', u: 2, dot: true }, { d: '16', u: 1 }],
+                    [{ d: '8', u: 2 }, { d: '16', u: 1 }, { d: '16', u: 1 }],
+                    [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }]
+                ]
+            },
+            // 6/8 patterns grouped into dotted-quarter beats (6 eighth-units = 6 * 2 = 12? We use 1 unit = 1 sixteenth, so dotted quarter = 6 units)
+            compound: {
+                1: [
+                    [{ d: 'q', u: 6, dot: true }],
+                    [{ d: 'q', u: 4 }, { d: '8', u: 2 }]
+                ],
+                2: [
+                    [{ d: '8', u: 2 }, { d: '8', u: 2 }, { d: '8', u: 2 }],
+                    [{ d: 'q', u: 4 }, { d: '8', u: 2 }],
+                    [{ d: 'q', u: 6, dot: true }]
+                ],
+                3: [
+                    [{ d: '8', u: 2 }, { d: '8', u: 2 }, { d: '8', u: 2 }],
+                    [{ d: 'q', u: 4 }, { d: '8', u: 2 }],
+                    [{ d: '8', u: 2 }, { d: 'q', u: 4 }],
+                    [{ d: 'q', u: 6, dot: true }],
+                    [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }, { d: '8', u: 2 }]
+                ],
+                4: [
+                    [{ d: '8', u: 2 }, { d: '8', u: 2 }, { d: '8', u: 2 }],
+                    [{ d: 'q', u: 4 }, { d: '8', u: 2 }],
+                    [{ d: '8', u: 2 }, { d: 'q', u: 4 }],
+                    [{ d: '8', u: 2, dot: true }, { d: '16', u: 1 }, { d: '8', u: 2 }],
+                    [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }, { d: '8', u: 2 }]
+                ],
+                5: [
+                    [{ d: '8', u: 2 }, { d: '8', u: 2 }, { d: '8', u: 2 }],
+                    [{ d: '8', u: 2, dot: true }, { d: '16', u: 1 }, { d: '8', u: 2 }],
+                    [{ d: '16', u: 1 }, { d: '16', u: 1 }, { d: '8', u: 2 }, { d: '8', u: 2 }],
+                    [{ d: '8', u: 2 }, { d: 'q', u: 4 }],
+                    [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }, { d: '8', u: 2 }]
+                ]
+            }
+        };
+
+        // --- App State ---
+        let state = {
+            currentKey: 'C',
+            timeSig: '4/4',
+            level: 2,
+            measuresCount: 8,
+            tempo: 96,
+            measuresData: [], // Array of measures containing note objects
+            vexNotesFlat: [], // Flat list of { vexNote, midi, startTimeBeats, durationBeats, isRest }
+            isPlaying: false,
+            audioCtx: null,
+            activeTimers: [],
+            currentActiveElement: null
+        };
+
+        // --- DOM Elements ---
+        const keySelect = document.getElementById('keySelect');
+        const timeSelect = document.getElementById('timeSelect');
+        const levelSelect = document.getElementById('levelSelect');
+        const lengthSelect = document.getElementById('lengthSelect');
+        const tempoSlider = document.getElementById('tempoSlider');
+        const tempoValue = document.getElementById('tempoValue');
+        const generateBtn = document.getElementById('generateBtn');
+        const playBtn = document.getElementById('playBtn');
+        const playBtnText = document.getElementById('playBtnText');
+        const playIcon = document.getElementById('playIcon');
+        const metronomeToggle = document.getElementById('metronomeToggle');
+        const countInToggle = document.getElementById('countInToggle');
+        const playbackStatus = document.getElementById('playbackStatus');
+        const writtenKeyDisplay = document.getElementById('writtenKeyDisplay');
+        const concertKeyDisplay = document.getElementById('concertKeyDisplay');
+        const sheetSubtitle = document.getElementById('sheetSubtitle');
+        const sheetTempo = document.getElementById('sheetTempo');
+        const vfOutput = document.getElementById('vf-output');
+        const toggleHelpBtn = document.getElementById('toggleHelpBtn');
+        const closeHelpBtn = document.getElementById('closeHelpBtn');
+        const githubGuide = document.getElementById('githubGuide');
+
+        // --- Helper: Build Diatonic Scale Pitch List in MIDI Range ---
+        function getScalePitches(keyId, minMidi, maxMidi) {
+            const keyInfo = KEY_SIGNATURES[keyId];
+            const pitches = [];
+            for (let octave = 3; octave <= 6; octave++) {
+                for (let letter of keyInfo.scale) {
+                    const acc = keyInfo.accidentals[letter] || '';
+                    let midi = (octave + 1) * 12 + NOTE_TO_SEMITONE[letter];
+                    if (acc === '#') midi += 1;
+                    if (acc === 'b') midi -= 1;
+
+                    if (midi >= minMidi && midi <= maxMidi) {
+                        pitches.push({
+                            letter,
+                            acc,
+                            octave,
+                            midi,
+                            vfKey: `${letter.toLowerCase()}${acc}/${octave}`
+                        });
+                    }
+                }
+            }
+            return pitches;
+        }
+
+        // --- Procedural Music Generator ---
+        function generateExercise() {
+            stopPlayback();
+
+            // Resolve key signature
+            let chosenKey = keySelect.value;
+            if (chosenKey === 'RANDOM') {
+                const keys = Object.keys(KEY_SIGNATURES);
+                chosenKey = keys[Math.floor(Math.random() * keys.length)];
+            }
+            state.currentKey = chosenKey;
+            state.timeSig = timeSelect.value;
+            state.level = parseInt(levelSelect.value, 10);
+            state.measuresCount = parseInt(lengthSelect.value, 10);
+
+            const keyInfo = KEY_SIGNATURES[state.currentKey];
+            const config = LEVEL_CONFIG[state.level];
+            const scalePitches = getScalePitches(state.currentKey, config.minMidi, config.maxMidi);
+
+            // Update UI badges
+            writtenKeyDisplay.textContent = keyInfo.label;
+            concertKeyDisplay.textContent = keyInfo.concert;
+            sheetSubtitle.textContent = `Written Pitch (B♭ Tenor Saxophone) • Level ${state.level} • ${state.timeSig} • ${keyInfo.label}`;
+            sheetTempo.textContent = state.timeSig === '6/8' ? `♩. = ${state.tempo}` : `♩ = ${state.tempo}`;
+
+            // Determine measure units (1 unit = 1 sixteenth note)
+            const [num, den] = state.timeSig.split('/').map(Number);
+            const measureUnits = state.timeSig === '6/8' ? 12 : num * 4;
+            const patternPool = state.timeSig === '6/8' ? RHYTHM_BLOCKS.compound[state.level] : RHYTHM_BLOCKS.simple[state.level];
+
+            // Start near the middle of the available pitch range (favoring tonic if available)
+            const tonicLetter = keyInfo.scale[0];
+            let currentIdx = scalePitches.findIndex(p => p.letter === tonicLetter && p.octave >= 4 && p.octave <= 5);
+            if (currentIdx === -1) currentIdx = Math.floor(scalePitches.length / 2);
+
+            const measures = [];
+
+            for (let m = 0; m < state.measuresCount; m++) {
+                let remaining = measureUnits;
+                const measureNotes = [];
+                const isLastMeasure = (m === state.measuresCount - 1);
+
+                while (remaining > 0) {
+                    // For the very last beat of the last measure, end on a satisfying longer note if possible
+                    if (isLastMeasure && remaining <= (state.timeSig === '6/8' ? 6 : 8)) {
+                        const dur = remaining === 8 ? 'h' : (remaining === 6 ? 'q' : (remaining === 4 ? 'q' : '8'));
+                        const isDot = (remaining === 6);
+                        // Resolve to tonic
+                        let resolveIdx = scalePitches.findIndex((p, idx) => p.letter === tonicLetter && Math.abs(idx - currentIdx) <= 5);
+                        if (resolveIdx === -1) resolveIdx = currentIdx;
+                        currentIdx = resolveIdx;
+                        measureNotes.push({
+                            pitch: scalePitches[currentIdx],
+                            dur,
+                            dot: isDot,
+                            units: remaining,
+                            isRest: false
+                        });
+                        remaining = 0;
+                        break;
+                    }
+
+                    // Pick a valid rhythm block that fits remaining units
+                    const validBlocks = patternPool.filter(block => {
+                        const sum = block.reduce((acc, n) => acc + n.u, 0);
+                        return sum <= remaining;
+                    });
+                    const chosenBlock = validBlocks[Math.floor(Math.random() * validBlocks.length)] || [{ d: 'q', u: 4 }];
+
+                    for (const item of chosenBlock) {
+                        if (item.r || (Math.random() < config.restChance && measureNotes.length > 0 && !isLastMeasure && item.u >= 2)) {
+                            measureNotes.push({
+                                pitch: null,
+                                dur: item.d.includes('r') ? item.d : item.d + 'r',
+                                dot: !!item.dot,
+                                units: item.u,
+                                isRest: true
+                            });
+                        } else {
+                            // Musical melodic walk: strongly favor stepwise motion (1), occasional small leap
+                            const r = Math.random();
+                            let step = 0;
+                            if (r < 0.65) step = Math.random() < 0.5 ? 1 : -1;
+                            else if (r < 0.85) step = Math.random() < 0.5 ? 2 : -2;
+                            else if (r < 0.95) step = Math.floor(Math.random() * (config.maxLeap * 2 + 1)) - config.maxLeap;
+                            else step = 0;
+
+                            let nextIdx = currentIdx + step;
+                            if (nextIdx < 0) nextIdx = Math.abs(step);
+                            if (nextIdx >= scalePitches.length) nextIdx = scalePitches.length - 1 - Math.abs(step);
+                            currentIdx = Math.max(0, Math.min(scalePitches.length - 1, nextIdx));
+
+                            measureNotes.push({
+                                pitch: scalePitches[currentIdx],
+                                dur: item.d.replace('r', ''),
+                                dot: !!item.dot,
+                                units: item.u,
+                                isRest: false
+                            });
+                        }
+                        remaining -= item.u;
+                    }
+                }
+                measures.push(measureNotes);
+            }
+
+            state.measuresData = measures;
+            renderNotation();
+        }
+
+        // --- VexFlow Notation Renderer ---
+        function renderNotation() {
+            vfOutput.innerHTML = '';
+            state.vexNotesFlat = [];
+
+            const containerWidth = Math.max(vfOutput.clientWidth || 800, 320);
+            const measuresPerLine = containerWidth < 600 ? 1 : (containerWidth < 900 ? 2 : 4);
+            const lineHeight = 125;
+            const totalLines = Math.ceil(state.measuresData.length / measuresPerLine);
+            const totalHeight = totalLines * lineHeight + 20;
+
+            const renderer = new Renderer(vfOutput, Renderer.Backends.SVG);
+            renderer.resize(containerWidth, totalHeight);
+            const context = renderer.getContext();
+
+            const [num, den] = state.timeSig.split('/').map(Number);
+            const usableWidth = containerWidth - 20;
+            let globalBeatCursor = 0;
+
+            for (let m = 0; m < state.measuresData.length; m++) {
+                const lineIndex = Math.floor(m / measuresPerLine);
+                const posInLine = m % measuresPerLine;
+                const isFirstInLine = (posInLine === 0);
+                const isLastMeasure = (m === state.measuresData.length - 1);
+
+                // Slightly wider first measure of a line to comfortably hold clef + key + time sig
+                const baseMeasureWidth = usableWidth / measuresPerLine;
+                const x = 10 + posInLine * baseMeasureWidth;
+                const y = 20 + lineIndex * lineHeight;
+
+                const stave = new Stave(x, y, baseMeasureWidth);
+                if (isFirstInLine) {
+                    stave.addClef('treble');
+                    stave.addKeySignature(state.currentKey);
+                    if (m === 0) {
+                        stave.addTimeSignature(state.timeSig);
+                    }
+                }
+                if (isLastMeasure) {
+                    stave.setEndBarType(Vex.Flow.Barline.type.END);
+                }
+
+                stave.setContext(context).draw();
+
+                // Build VexFlow StaveNotes
+                const rawNotes = state.measuresData[m];
+                const vfNotes = rawNotes.map(n => {
+                    const keys = n.isRest ? ['b/4'] : [n.pitch.vfKey];
+                    const noteConfig = { keys, duration: n.dur };
+                    const staveNote = new StaveNote(noteConfig);
+                    if (n.dot) {
+                        Dot.buildAndAttach([staveNote], { all: true });
+                    }
+
+                    // Store timing info for playback engine (in quarter-note beats for simple, or eighth-note? Let's store in sixteenth units!)
+                    const startUnits = globalBeatCursor;
+                    globalBeatCursor += n.units;
+
+                    state.vexNotesFlat.push({
+                        staveNote,
+                        midi: n.isRest ? null : n.pitch.midi,
+                        startUnits,
+                        units: n.units,
+                        isRest: n.isRest
+                    });
+
+                    return staveNote;
+                });
+
+                // Create Voice and Format
+                const voice = new Voice({ num_beats: num, beat_value: den }).setStrict(false);
+                voice.addTickables(vfNotes);
+
+                // Automatically beam eighth & sixteenth notes nicely
+                const beams = Beam.generateBeams(vfNotes, {
+                    maintain_stem_directions: false
+                });
+
+                const noteStartX = stave.getNoteStartX();
+                const availableFormatWidth = Math.max(80, (x + baseMeasureWidth) - noteStartX - 18);
+                new Formatter().joinVoices([voice]).format([voice], availableFormatWidth);
+
+                voice.draw(context, stave);
+                beams.forEach(b => b.setContext(context).draw());
+            }
+        }
+
+        // --- Web Audio API Synthesizer & Playback Engine ---
+        function initAudioContext() {
+            if (!state.audioCtx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                state.audioCtx = new AudioCtx();
+            }
+            if (state.audioCtx.state === 'suspended') {
+                state.audioCtx.resume();
+            }
+        }
+
+        // Convert MIDI number to Frequency (Hz)
+        function midiToFreq(midi) {
+            return 440 * Math.pow(2, (midi - 69) / 12);
+        }
+
+        // Warm, woodwind/tenor-sax-like synthesized tone
+        // IMPORTANT: Transposes written Bb Tenor Sax pitch DOWN a Major 9th (-14 semitones) to Concert Pitch!
+        function playSaxNote(writtenMidi, startTime, durationSec) {
+            const concertMidi = writtenMidi - 14; // Bb Tenor Sax transposition
+            const freq = midiToFreq(concertMidi);
+
+            const osc1 = state.audioCtx.createOscillator();
+            const osc2 = state.audioCtx.createOscillator();
+            const filter = state.audioCtx.createBiquadFilter();
+            const gain = state.audioCtx.createGain();
+
+            // Sawtooth + subtle Triangle blend mimics a reed waveform
+            osc1.type = 'sawtooth';
+            osc1.frequency.setValueAtTime(freq, startTime);
+
+            osc2.type = 'triangle';
+            osc2.frequency.setValueAtTime(freq, startTime);
+
+            // Warm lowpass filter with gentle breath envelope
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(Math.min(freq * 3.5, 2200), startTime);
+            filter.Q.setValueAtTime(1.5, startTime);
+
+            // Smooth ADSR envelope
+            const attack = 0.04;
+            const release = 0.06;
+            const sustainTime = Math.max(0.05, durationSec - attack - release);
+
+            gain.gain.setValueAtTime(0.0001, startTime);
+            gain.gain.linearRampToValueAtTime(0.22, startTime + attack);
+            gain.gain.setValueAtTime(0.18, startTime + attack + sustainTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, startTime + durationSec);
+
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(gain);
+            gain.connect(state.audioCtx.destination);
+
+            osc1.start(startTime);
+            osc2.start(startTime);
+            osc1.stop(startTime + durationSec + 0.02);
+            osc2.stop(startTime + durationSec + 0.02);
+        }
+
+        // Crisp metronome click
+        function playClick(time, isDownbeat) {
+            const osc = state.audioCtx.createOscillator();
+            const gain = state.audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(isDownbeat ? 1100 : 750, time);
+
+            gain.gain.setValueAtTime(0.001, time);
+            gain.gain.linearRampToValueAtTime(isDownbeat ? 0.25 : 0.14, time + 0.005);
+            gain.gain.exponentialRampToValueAtTime(0.001, time + 0.05);
+
+            osc.connect(gain);
+            gain.connect(state.audioCtx.destination);
+
+            osc.start(time);
+            osc.stop(time + 0.06);
+        }
+
+        function clearActiveNoteHighlight() {
+            if (state.currentActiveElement) {
+                state.currentActiveElement.classList.remove('vf-note-active');
+                state.currentActiveElement = null;
+            }
+        }
+
+        function stopPlayback() {
+            state.isPlaying = false;
+            state.activeTimers.forEach(id => clearTimeout(id));
+            state.activeTimers = [];
+            clearActiveNoteHighlight();
+
+            playBtnText.textContent = 'Play';
+            playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+            playBtn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+            playBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+            playbackStatus.textContent = '';
+        }
+
+        function startPlayback() {
+            initAudioContext();
+            state.isPlaying = true;
+
+            playBtnText.textContent = 'Stop';
+            playIcon.innerHTML = '<path d="M6 6h12v12H6z"/>';
+            playBtn.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+            playBtn.classList.add('bg-rose-600', 'hover:bg-rose-500');
+
+            // Calculate exact seconds per sixteenth-note unit
+            const isCompound = state.timeSig === '6/8';
+            // In 6/8, tempo slider is dotted-quarter BPM (6 sixteenth-units per beat)
+            // In 4/4, 3/4, 2/4, tempo slider is quarter BPM (4 sixteenth-units per beat)
+            const unitsPerBeat = isCompound ? 6 : 4;
+            const secondsPerUnit = (60 / state.tempo) / unitsPerBeat;
+            const [num] = state.timeSig.split('/').map(Number);
+            const beatsPerMeasure = isCompound ? 2 : num;
+            const measureUnits = isCompound ? 12 : num * 4;
+
+            const startOffsetSec = 0.08;
+            let baseTime = state.audioCtx.currentTime + startOffsetSec;
+            let countInOffsetUnits = 0;
+
+            // Optional 1-bar Count-in
+            if (countInToggle.checked) {
+                countInOffsetUnits = measureUnits;
+                playbackStatus.textContent = 'Count-in...';
+                for (let b = 0; b < beatsPerMeasure; b++) {
+                    const clickTime = baseTime + b * unitsPerBeat * secondsPerUnit;
+                    playClick(clickTime, b === 0);
+                    const timerId = setTimeout(() => {
+                        if (state.isPlaying) {
+                            playbackStatus.textContent = `Count-in: ${b + 1}`;
+                        }
+                    }, (clickTime - state.audioCtx.currentTime) * 1000);
+                    state.activeTimers.push(timerId);
+                }
+                const startPlayTimer = setTimeout(() => {
+                    if (state.isPlaying) playbackStatus.textContent = 'Playing (Concert Pitch)';
+                }, (baseTime + measureUnits * secondsPerUnit - state.audioCtx.currentTime) * 1000);
+                state.activeTimers.push(startPlayTimer);
+            } else {
+                playbackStatus.textContent = 'Playing (Concert Pitch)';
+            }
+
+            const musicStartTime = baseTime + countInOffsetUnits * secondsPerUnit;
+
+            // Schedule Metronome for the exercise
+            if (metronomeToggle.checked) {
+                const totalBeats = state.measuresCount * beatsPerMeasure;
+                for (let b = 0; b < totalBeats; b++) {
+                    const clickTime = musicStartTime + b * unitsPerBeat * secondsPerUnit;
+                    playClick(clickTime, b % beatsPerMeasure === 0);
+                }
+            }
+
+            // Schedule Notes & Visual Highlights
+            state.vexNotesFlat.forEach(item => {
+                const noteStart = musicStartTime + item.startUnits * secondsPerUnit;
+                const noteDur = item.units * secondsPerUnit * 0.92; // slight articulation gap
+
+                if (!item.isRest && item.midi !== null) {
+                    playSaxNote(item.midi, noteStart, noteDur);
+                }
+
+                // Schedule SVG highlight
+                const highlightTimer = setTimeout(() => {
+                    if (!state.isPlaying) return;
+                    clearActiveNoteHighlight();
+                    const el = item.staveNote.getAttribute('el');
+                    if (el) {
+                        el.classList.add('vf-note-active');
+                        state.currentActiveElement = el;
+                    }
+                }, Math.max(0, (noteStart - state.audioCtx.currentTime) * 1000));
+                state.activeTimers.push(highlightTimer);
+            });
+
+            // Auto-stop at the end
+            const totalUnits = state.measuresCount * measureUnits;
+            const endTimeMs = (musicStartTime + totalUnits * secondsPerUnit - state.audioCtx.currentTime) * 1000 + 200;
+            const endTimer = setTimeout(() => {
+                stopPlayback();
+            }, endTimeMs);
+            state.activeTimers.push(endTimer);
+        }
+
+        // --- Event Listeners ---
+        generateBtn.addEventListener('click', generateExercise);
+        keySelect.addEventListener('change', generateExercise);
+        timeSelect.addEventListener('change', generateExercise);
+        levelSelect.addEventListener('change', generateExercise);
+        lengthSelect.addEventListener('change', generateExercise);
+
+        tempoSlider.addEventListener('input', (e) => {
+            state.tempo = parseInt(e.target.value, 10);
+            tempoValue.textContent = state.tempo;
+            sheetTempo.textContent = state.timeSig === '6/8' ? `♩. = ${state.tempo}` : `♩ = ${state.tempo}`;
+        });
+
+        playBtn.addEventListener('click', () => {
+            if (state.isPlaying) stopPlayback();
+            else startPlayback();
+        });
+
+        // GitHub Guide toggle
+        toggleHelpBtn.addEventListener('click', () => {
+            githubGuide.classList.toggle('hidden');
+        });
+        closeHelpBtn.addEventListener('click', () => {
+            githubGuide.classList.add('hidden');
+        });
+
+        // Keyboard Shortcuts
+        window.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (state.isPlaying) stopPlayback();
+                else startPlayback();
+            } else if (e.key === 'g' || e.key === 'G' || e.code === 'Enter') {
+                e.preventDefault();
+                generateExercise();
+            }
+        });
+
+        // Responsive re-render on window resize
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                renderNotation();
+            }, 150);
+        });
+
+        // Initial load
+        window.addEventListener('load', () => {
+            generateExercise();
+        });
+    </script>
+</body>
+</html>
