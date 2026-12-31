@@ -418,40 +418,32 @@ function trackNode(node) {
 }
 
 function stopPlayback() {
-    // 1. Invalidate any in-flight callbacks or scheduled loops
-    state.runId += 1;
-    state.isPlaying = false;
+  state.runId = (state.runId || 0) + 1;
+  state.isPlaying = false;
 
-    // 2. Clear all JS timers
-    state.activeTimers.forEach(id => clearTimeout(id));
-    state.activeTimers = [];
+  (state.activeTimers || []).forEach(id => clearTimeout(id));
+  state.activeTimers = [];
 
-    // 3. Immediately silence & disconnect any active/scheduled audio nodes
-    state.activeNodes.forEach(node => {
-        try {
-            if (typeof node.stop === 'function') node.stop(0);
-            node.disconnect();
-        } catch (_) {
-            // Ignore nodes that already stopped or weren't started yet
-        }
-    });
-    state.activeNodes.clear();
+  (state.activeNodes || new Set()).forEach(node => {
+    try {
+      if (typeof node.stop === 'function') node.stop(0);
+      node.disconnect();
+    } catch (_) {}
+  });
+  state.activeNodes?.clear();
 
-    // 4. Hard-stop the AudioContext so queued future events can't sound
-    if (state.audioCtx) {
-        const ctxToClose = state.audioCtx;
-        state.audioCtx = null;
-        ctxToClose.close().catch(() => {});
-    }
+  if (state.audioCtx) {
+    const ctx = state.audioCtx;
+    state.audioCtx = null;
+    ctx.close().catch(() => {});
+  }
 
-    // 5. Clear visual highlight & reset UI state
-    if (state.currentActiveElement) {
-        state.currentActiveElement.classList.remove('vf-note-active');
-        state.currentActiveElement = null;
-    }
-    playbackStatus.textContent = '';
-    playBtnText.textContent = 'Play';
-    // swap playIcon back to play triangle
+  if (state.currentActiveElement) {
+    state.currentActiveElement.classList.remove('vf-note-active');
+    state.currentActiveElement = null;
+  }
+  playbackStatus.textContent = '';
+  playBtnText.textContent = 'Play';
 }
 
 async function startPlayback() {
@@ -805,18 +797,37 @@ async function startPlayback() {
             }
         }
 
-        function stopPlayback() {
-            state.isPlaying = false;
-            state.activeTimers.forEach(id => clearTimeout(id));
-            state.activeTimers = [];
-            clearActiveNoteHighlight();
+    function stopPlayback() {
+    state.runId = (state.runId || 0) + 1;
+    state.isPlaying = false;
 
-            playBtnText.textContent = 'Play';
-            playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
-            playBtn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
-            playBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
-            playbackStatus.textContent = '';
-        }
+    state.activeTimers.forEach(id => clearTimeout(id));
+    state.activeTimers = [];
+
+    if (state.activeNodes) {
+        state.activeNodes.forEach(node => {
+            try {
+                if (typeof node.stop === 'function') node.stop(0);
+                node.disconnect();
+            } catch (_) {}
+        });
+        state.activeNodes.clear();
+    }
+
+    if (state.audioCtx) {
+        const ctxToClose = state.audioCtx;
+        state.audioCtx = null;
+        ctxToClose.close().catch(() => {});
+    }
+
+    clearActiveNoteHighlight();
+
+    playBtnText.textContent = 'Play';
+    playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+    playBtn.classList.remove('bg-rose-600', 'hover:bg-rose-500');
+    playBtn.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+    playbackStatus.textContent = '';
+}
 
         function startPlayback() {
             initAudioContext();
@@ -918,10 +929,13 @@ async function startPlayback() {
             sheetTempo.textContent = state.timeSig === '6/8' ? `♩. = ${state.tempo}` : `♩ = ${state.tempo}`;
         });
 
-        playBtn.addEventListener('click', () => {
-            if (state.isPlaying) stopPlayback();
-            else startPlayback();
-        });
+playBtn.addEventListener('click', () => {
+  if (state.isPlaying) {
+    stopPlayback();
+  } else {
+    startPlayback();
+  }
+});
 
         // GitHub Guide toggle
         toggleHelpBtn.addEventListener('click', () => {
