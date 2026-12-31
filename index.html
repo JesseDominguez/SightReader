@@ -357,22 +357,6 @@ function stopPlayback() {
     playBtnText.textContent = 'Play';
     // swap playIcon back to play triangle
 }
-
-        async function startPlayback() {
-    stopPlayback();
-    const runId = state.runId;
-    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AudioContextClass();
-    state.audioCtx = ctx;
-    state.isPlaying = true;
-
-    // Inside any setTimeout or metronome/note scheduler:
-    const timerId = setTimeout(() => {
-        if (!state.isPlaying || state.runId !== runId || state.audioCtx !== ctx) return;
-        // schedule/highlight note here
-    }, delayMs);
-    state.activeTimers.push(timerId);
-}
         // Rhythm pattern pools measured in sixteenth-note units (16 = whole, 8 = half, 4 = quarter, 2 = eighth, 1 = 16th)
         // Format: { dur: VexFlow duration string, units: int, dots: int, isRest: bool }
         const RHYTHM_BLOCKS = {
