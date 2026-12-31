@@ -311,52 +311,6 @@
             5: { minMidi: 58, maxMidi: 89, maxLeap: 7, restChance: 0.14 }, // Bb3 to F6
         };
 
-        // Extend your state object
-state.runId = 0;
-state.activeNodes = new Set();
-
-function trackNode(node) {
-    state.activeNodes.add(node);
-    node.onended = () => state.activeNodes.delete(node);
-    return node;
-}
-
-function stopPlayback() {
-    // 1. Invalidate any in-flight callbacks or scheduled loops
-    state.runId += 1;
-    state.isPlaying = false;
-
-    // 2. Clear all JS timers
-    state.activeTimers.forEach(id => clearTimeout(id));
-    state.activeTimers = [];
-
-    // 3. Immediately silence & disconnect any active/scheduled audio nodes
-    state.activeNodes.forEach(node => {
-        try {
-            if (typeof node.stop === 'function') node.stop(0);
-            node.disconnect();
-        } catch (_) {
-            // Ignore nodes that already stopped or weren't started yet
-        }
-    });
-    state.activeNodes.clear();
-
-    // 4. Hard-stop the AudioContext so queued future events can't sound
-    if (state.audioCtx) {
-        const ctxToClose = state.audioCtx;
-        state.audioCtx = null;
-        ctxToClose.close().catch(() => {});
-    }
-
-    // 5. Clear visual highlight & reset UI state
-    if (state.currentActiveElement) {
-        state.currentActiveElement.classList.remove('vf-note-active');
-        state.currentActiveElement = null;
-    }
-    playbackStatus.textContent = '';
-    playBtnText.textContent = 'Play';
-    // swap playIcon back to play triangle
-}
         // Rhythm pattern pools measured in sixteenth-note units (16 = whole, 8 = half, 4 = quarter, 2 = eighth, 1 = 16th)
         // Format: { dur: VexFlow duration string, units: int, dots: int, isRest: bool }
         const RHYTHM_BLOCKS = {
@@ -443,7 +397,7 @@ function stopPlayback() {
             timeSig: '4/4',
             level: 2,
             measuresCount: 8,
-            tempo: 96,
+            tempo: 100,
             measuresData: [], // Array of measures containing note objects
             vexNotesFlat: [], // Flat list of { vexNote, midi, startTimeBeats, durationBeats, isRest }
             isPlaying: false,
@@ -452,6 +406,71 @@ function stopPlayback() {
             currentActiveElement: null
         };
 
+
+         // Extend your state object
+state.runId = 0;
+state.activeNodes = new Set();
+
+function trackNode(node) {
+    state.activeNodes.add(node);
+    node.onended = () => state.activeNodes.delete(node);
+    return node;
+}
+
+function stopPlayback() {
+    // 1. Invalidate any in-flight callbacks or scheduled loops
+    state.runId += 1;
+    state.isPlaying = false;
+
+    // 2. Clear all JS timers
+    state.activeTimers.forEach(id => clearTimeout(id));
+    state.activeTimers = [];
+
+    // 3. Immediately silence & disconnect any active/scheduled audio nodes
+    state.activeNodes.forEach(node => {
+        try {
+            if (typeof node.stop === 'function') node.stop(0);
+            node.disconnect();
+        } catch (_) {
+            // Ignore nodes that already stopped or weren't started yet
+        }
+    });
+    state.activeNodes.clear();
+
+    // 4. Hard-stop the AudioContext so queued future events can't sound
+    if (state.audioCtx) {
+        const ctxToClose = state.audioCtx;
+        state.audioCtx = null;
+        ctxToClose.close().catch(() => {});
+    }
+
+    // 5. Clear visual highlight & reset UI state
+    if (state.currentActiveElement) {
+        state.currentActiveElement.classList.remove('vf-note-active');
+        state.currentActiveElement = null;
+    }
+    playbackStatus.textContent = '';
+    playBtnText.textContent = 'Play';
+    // swap playIcon back to play triangle
+}
+
+async function startPlayback() {
+    stopPlayback();
+    const runId = state.runId;
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    const ctx = new AudioContextClass();
+    state.audioCtx = ctx;
+    state.isPlaying = true;
+
+    // Inside any setTimeout or metronome/note scheduler:
+    const timerId = setTimeout(() => {
+        if (!state.isPlaying || state.runId !== runId || state.audioCtx !== ctx) return;
+        // schedule/highlight note here
+    }, delayMs);
+    state.activeTimers.push(timerId);
+}
+
+        
         // --- DOM Elements ---
         const keySelect = document.getElementById('keySelect');
         const timeSelect = document.getElementById('timeSelect');
