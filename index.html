@@ -314,81 +314,82 @@
         // Rhythm pattern pools measured in sixteenth-note units (16 = whole, 8 = half, 4 = quarter, 2 = eighth, 1 = 16th)
         // Format: { dur: VexFlow duration string, units: int, dots: int, isRest: bool }
         const RHYTHM_BLOCKS = {
-            // 4/4, 3/4, 2/4 patterns grouped into 1-beat (4 units) or 2-beat (8 units) blocks
-            simple: {
-                1: [
-                    [{ d: 'q', u: 4 }],
-                    [{ d: 'h', u: 8 }],
-                    [{ d: 'w', u: 16 }],
-                    [{ d: 'qr', u: 4, r: true }]
-                ],
-                2: [
-                    [{ d: 'q', u: 4 }],
-                    [{ d: '8', u: 2 }, { d: '8', u: 2 }],
-                    [{ d: 'h', u: 8 }],
-                    [{ d: 'qr', u: 4, r: true }]
-                ],
-                3: [
-                    [{ d: 'q', u: 4 }],
-                    [{ d: '8', u: 2 }, { d: '8', u: 2 }],
-                    [{ d: 'q', u: 4, dot: true }, { d: '8', u: 2 }],
-                    [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }],
-                    [{ d: 'h', u: 8 }],
-                    [{ d: 'qr', u: 4, r: true }]
-                ],
-                4: [
-                    [{ d: 'q', u: 4 }],
-                    [{ d: '8', u: 2 }, { d: '8', u: 2 }],
-                    [{ d: '16', u: 1 }, { d: '16', u: 1 }, { d: '16', u: 1 }, { d: '16', u: 1 }],
-                    [{ d: '8', u: 2 }, { d: '16', u: 1 }, { d: '16', u: 1 }],
-                    [{ d: '16', u: 1 }, { d: '16', u: 1 }, { d: '8', u: 2 }],
-                    [{ d: 'q', u: 4, dot: true }, { d: '8', u: 2 }],
-                    [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }]
-                ],
-                5: [
-                    [{ d: 'q', u: 4 }],
-                    [{ d: '8', u: 2 }, { d: '8', u: 2 }],
-                    [{ d: '8', u: 2 }, { d: 'q', u: 4 }, { d: '8', u: 2 }], // Syncopated 2-beat
-                    [{ d: '16', u: 1 }, { d: '16', u: 1 }, { d: '16', u: 1 }, { d: '16', u: 1 }],
-                    [{ d: '8', u: 2, dot: true }, { d: '16', u: 1 }],
-                    [{ d: '8', u: 2 }, { d: '16', u: 1 }, { d: '16', u: 1 }],
-                    [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }]
-                ]
-            },
-            // 6/8 patterns grouped into dotted-quarter beats (6 eighth-units = 6 * 2 = 12? We use 1 unit = 1 sixteenth, so dotted quarter = 6 units)
-            compound: {
-                1: [
-                    [{ d: 'q', u: 6, dot: true }],
-                    [{ d: 'q', u: 4 }, { d: '8', u: 2 }]
-                ],
-                2: [
-                    [{ d: '8', u: 2 }, { d: '8', u: 2 }, { d: '8', u: 2 }],
-                    [{ d: 'q', u: 4 }, { d: '8', u: 2 }],
-                    [{ d: 'q', u: 6, dot: true }]
-                ],
-                3: [
-                    [{ d: '8', u: 2 }, { d: '8', u: 2 }, { d: '8', u: 2 }],
-                    [{ d: 'q', u: 4 }, { d: '8', u: 2 }],
-                    [{ d: '8', u: 2 }, { d: 'q', u: 4 }],
-                    [{ d: 'q', u: 6, dot: true }],
-                    [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }, { d: '8', u: 2 }]
-                ],
-                4: [
-                    [{ d: '8', u: 2 }, { d: '8', u: 2 }, { d: '8', u: 2 }],
-                    [{ d: 'q', u: 4 }, { d: '8', u: 2 }],
-                    [{ d: '8', u: 2 }, { d: 'q', u: 4 }],
-                    [{ d: '8', u: 2, dot: true }, { d: '16', u: 1 }, { d: '8', u: 2 }],
-                    [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }, { d: '8', u: 2 }]
-                ],
-                5: [
-                    [{ d: '8', u: 2 }, { d: '8', u: 2 }, { d: '8', u: 2 }],
-                    [{ d: '8', u: 2, dot: true }, { d: '16', u: 1 }, { d: '8', u: 2 }],
-                    [{ d: '16', u: 1 }, { d: '16', u: 1 }, { d: '8', u: 2 }, { d: '8', u: 2 }],
-                    [{ d: '8', u: 2 }, { d: 'q', u: 4 }],
-                    [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }, { d: '8', u: 2 }]
-                ]
-            }
-        };
+    simple: {
+        1: [
+            [{ d: 'q', u: 4 }],
+            [{ d: 'h', u: 8 }],
+            [{ d: 'w', u: 16 }],
+            [{ d: 'qr', u: 4, r: true }]
+        ],
+        2: [
+            [{ d: 'q', u: 4 }],
+            [{ d: '8', u: 2 }, { d: '8', u: 2 }],
+            [{ d: 'h', u: 8 }],
+            [{ d: 'qr', u: 4, r: true }]
+        ],
+        3: [
+            [{ d: 'q', u: 4 }],
+            [{ d: '8', u: 2 }, { d: '8', u: 2 }],
+            // Fixed: u is 6 (1.5 beats) + 2 (0.5 beats) = 8 (2 full beats), d is 'qd'
+            [{ d: 'qd', u: 6, dot: true }, { d: '8', u: 2 }],
+            [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }],
+            [{ d: 'h', u: 8 }],
+            [{ d: 'qr', u: 4, r: true }]
+        ],
+        4: [
+            [{ d: 'q', u: 4 }],
+            [{ d: '8', u: 2 }, { d: '8', u: 2 }],
+            [{ d: '16', u: 1 }, { d: '16', u: 1 }, { d: '16', u: 1 }, { d: '16', u: 1 }],
+            [{ d: '8', u: 2 }, { d: '16', u: 1 }, { d: '16', u: 1 }],
+            [{ d: '16', u: 1 }, { d: '16', u: 1 }, { d: '8', u: 2 }],
+            // Fixed: u is 6, d is 'qd'
+            [{ d: 'qd', u: 6, dot: true }, { d: '8', u: 2 }],
+            [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }]
+        ],
+        5: [
+            [{ d: 'q', u: 4 }],
+            [{ d: '8', u: 2 }, { d: '8', u: 2 }],
+            [{ d: '8', u: 2 }, { d: 'q', u: 4 }, { d: '8', u: 2 }], // Syncopated 2-beat (8 units)
+            [{ d: '16', u: 1 }, { d: '16', u: 1 }, { d: '16', u: 1 }, { d: '16', u: 1 }],
+            // Fixed: dotted eighth is 3 units, d is '8d'
+            [{ d: '8d', u: 3, dot: true }, { d: '16', u: 1 }],
+            [{ d: '8', u: 2 }, { d: '16', u: 1 }, { d: '16', u: 1 }],
+            [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }]
+        ]
+    },
+    compound: {
+        1: [
+            [{ d: 'qd', u: 6, dot: true }],
+            [{ d: 'q', u: 4 }, { d: '8', u: 2 }]
+        ],
+        2: [
+            [{ d: '8', u: 2 }, { d: '8', u: 2 }, { d: '8', u: 2 }],
+            [{ d: 'q', u: 4 }, { d: '8', u: 2 }],
+            [{ d: 'qd', u: 6, dot: true }]
+        ],
+        3: [
+            [{ d: '8', u: 2 }, { d: '8', u: 2 }, { d: '8', u: 2 }],
+            [{ d: 'q', u: 4 }, { d: '8', u: 2 }],
+            [{ d: '8', u: 2 }, { d: 'q', u: 4 }],
+            [{ d: 'qd', u: 6, dot: true }],
+            [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }, { d: '8', u: 2 }]
+        ],
+        4: [
+            [{ d: '8', u: 2 }, { d: '8', u: 2 }, { d: '8', u: 2 }],
+            [{ d: 'q', u: 4 }, { d: '8', u: 2 }],
+            [{ d: '8', u: 2 }, { d: 'q', u: 4 }],
+            [{ d: '8d', u: 3, dot: true }, { d: '16', u: 1 }, { d: '8', u: 2 }],
+            [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }, { d: '8', u: 2 }]
+        ],
+        5: [
+            [{ d: '8', u: 2 }, { d: '8', u: 2 }, { d: '8', u: 2 }],
+            [{ d: '8d', u: 3, dot: true }, { d: '16', u: 1 }, { d: '8', u: 2 }],
+            [{ d: '16', u: 1 }, { d: '16', u: 1 }, { d: '8', u: 2 }, { d: '8', u: 2 }],
+            [{ d: '8', u: 2 }, { d: 'q', u: 4 }],
+            [{ d: '8r', u: 2, r: true }, { d: '8', u: 2 }, { d: '8', u: 2 }]
+        ]
+    }
+};
 
         // --- App State ---
         let state = {
@@ -498,7 +499,7 @@
                 while (remaining > 0) {
                     // For the very last beat of the last measure, end on a satisfying longer note if possible
                     if (isLastMeasure && remaining <= (state.timeSig === '6/8' ? 6 : 8)) {
-                        const dur = remaining === 8 ? 'h' : (remaining === 6 ? 'q' : (remaining === 4 ? 'q' : '8'));
+                        const dur = remaining === 8 ? 'h' : (remaining === 6 ? 'qd' : (remaining === 4 ? 'q' : '8'));
                         const isDot = (remaining === 6);
                         // Resolve to tonic
                         let resolveIdx = scalePitches.findIndex((p, idx) => p.letter === tonicLetter && Math.abs(idx - currentIdx) <= 5);
@@ -516,10 +517,13 @@
                     }
 
                     // Pick a valid rhythm block that fits remaining units
-                    const validBlocks = patternPool.filter(block => {
-                        const sum = block.reduce((acc, n) => acc + n.u, 0);
-                        return sum <= remaining;
-                    });
+                   const validBlocks = patternPool.filter(block => {
+    const sum = block.reduce((acc, n) => acc + n.u, 0);
+    if (sum > remaining) return false;
+    // In 4/4, keep 2-beat patterns (like dotted-quarter + eighth) aligned to beat 1 or beat 3
+    if (state.timeSig === '4/4' && sum === 8 && remaining % 8 !== 0) return false;
+    return true;
+});
                     const chosenBlock = validBlocks[Math.floor(Math.random() * validBlocks.length)] || [{ d: 'q', u: 4 }];
 
                     for (const item of chosenBlock) {
